@@ -16,10 +16,10 @@ namespace food2
     public class Tests
     {
         private RestClient client;
-        private static string lastCreatedFoodId;
+        private static string foodId;
 
         private const string BaseUrl = "http://144.91.123.158:81";
-        private const string StaticToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJKd3RTZXJ2aWNlQWNjZXNzVG9rZW4iLCJqdGkiOiJlYTFiOWMyNS1mZGFkLTQwZDgtOTcxNy1iOTVhYTk4Mjk2MWUiLCJpYXQiOiIwNC8xNS8yMDI2IDExOjQ0OjU3IiwiVXNlcklkIjoiMDYyNmU1YjktZjM3NC00NGYzLTc0NTUtMDhkZTc2OGU4Zjk3IiwiRW1haWwiOiJ0b3ZhQGFidi5iZyIsIlVzZXJOYW1lIjoidG92YSIsImV4cCI6MTc3NjI3NTA5NywiaXNzIjoiRm9vZHlfQXBwX1NvZnRVbmkiLCJhdWQiOiJGb29keV9XZWJBUElfU29mdFVuaSJ9.XkZwLqfE47NrSH7x6MssaIur5Bx-mzDMGxvss1pwon8";
+        private const string StaticToken = "";
 
         private const string LoginEmail = "tova@abv.bg";
         private const string LoginPassword = "123456";
@@ -91,7 +91,7 @@ namespace food2
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created), "Expected status code 201 Created.");
            
-            lastCreatedFoodId = createResponse.FoodId;
+            foodId = createResponse.Id;
 
         }
 
@@ -100,19 +100,20 @@ namespace food2
 
         public void EditExistingFood_ShouldReturnSuccess()
         {
-            var request = new RestRequest("/api/Food/Edit", Method.Patch);
+            
+            var request = new RestRequest($"/api/Food/Edit/{foodId}", Method.Patch);
 
-            request.AddQueryParameter("FoodId", lastCreatedFoodId);
-
-            request.AddJsonBody(new[]
+            var body = new[]
             {
         new
         {
             path = "/name",
             op = "replace",
-            value = "new food description2"
+            value = "TEST"
         }
-    });
+    };
+
+            request.AddJsonBody(body);
 
             var response = this.client.Execute(request);
 
@@ -127,7 +128,7 @@ namespace food2
             var response = this.client.Execute(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), "Expected status code 200 OK.");
 
-            var responseItems = JsonSerializer.Deserialize<List<ApiResponseDTO>>(response.Content);
+            var responseItems = JsonSerializer.Deserialize<List<FoodDTO>>(response.Content);
 
             
             Assert.That(responseItems, Is.Not.Empty);
@@ -143,8 +144,8 @@ namespace food2
 
         public void DeleteFood_ShouldReturnSuccess()
         {
-            var request = new RestRequest("/api/Food/Delete", Method.Delete);
-            request.AddQueryParameter("FoodId", lastCreatedFoodId);
+            var request = new RestRequest($"/api/Food/Delete/{foodId}", Method.Delete);
+           
             var response = this.client.Execute(request);
 
 
